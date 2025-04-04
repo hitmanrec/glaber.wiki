@@ -35,3 +35,18 @@ su - postgres -s /bin/sh -c 'createdb -O glaber glaber'
 ```
 zcat /usr/share/doc/glaber-server-pgsql-{версия}/create.sql.gz | psql glaber glaber
 ```
+### Настройка сервера
+Прописываем пользователя и пароль к БД в файле /etc/glaber/glaber_server.conf (пользователь glaber, пароль тот, который был задан)
+```
+nano /etc/glaber/glaber_server.conf
+```
+```
+DBHost=localhost
+DBName=glaber
+DBUser=glaber
+DBPassword=Пароль
+```
+Добавить Glaber server в автозапуск и запустить его: 
+```
+systemctl enable --now glaber-server
+```
