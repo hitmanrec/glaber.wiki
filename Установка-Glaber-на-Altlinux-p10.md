@@ -248,7 +248,7 @@ SETTINGS index_granularity = 8192;
 clickhouse-client --password --multiquery < history.sql
 ```
 Вводим пароль
-### 9.1 Тюнинг Clickhouse
+### Тюнинг Clickhouse
 Создаём дополнительные файлы настройки с отключением лишних штук.\
 Задаём ограничение времени хранения логов
 ```
