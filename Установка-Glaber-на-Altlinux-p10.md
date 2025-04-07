@@ -1,39 +1,33 @@
-обновляем списки
+## Установка Glaber сервера
+### 1. Создание базы данных
+В процессе установки Glaber сервера должна быть создана база данных Glaber в PostgreSQL\
+В репозитории `[p10](https://www.altlinux.org/P10)` на данный момент поддерживается несколько версий PostgreSQL. В данном руководстве используется версия postgresql 16.\
+Пакеты glaber для Altlinux находятся в репозитории `https://glaber.io/3.5/repo-testing/rpm/altlinux/`\
+Устанавливаем репозиторий либо скачиваем пакеты вручную, и обновляем списки.
 ```
 apt-get update
 ```
-## Установка Glaber сервера
-### Создание базы данных
-
-В процессе установки Glaber сервера должна быть создана база данных Glaber, PostgreSQL
-
-В репозитории `[p10](https://www.altlinux.org/P10)` на данный момент поддерживается несколько версий PostgreSQL. В данной статье мы будем использовать версию postgresql 16.
-
-Пакеты glaber для Altlinux находятся в репозитории `https://glaber.io/3.5/repo-testing/rpm/altlinux/`
-
-Установить PostgreSQL, дополнительную утилиту fping и Glaber сервер для :
-ставим пакеты postgresql16-server fping glaber-server-pgsql
+Устанавливаем PostgreSQL, дополнительную утилиту fping и Glaber сервер. Ставим пакеты postgresql16-server fping glaber-server-pgsql
 ```
 apt-get install postgresql16-server fping
 rpm -i glaber-server-pgsql-{версия}
 ```
-Подготовить к запуску и настроить службы PostgreSQL:\
-создать системные базы данных: 
+#### Подготовка к запуску и настройка службы PostgreSQL
+Создаем системную базу данных 
 ```
 /etc/init.d/postgresql initdb
 ```
-включить по умолчанию и запустить службу: 
+Включаем по умолчанию и запускаем службу
 ```
 systemctl enable --now postgresql
 ```
-Создать базу данных Glaber:
-создать пользователя glaber (пароль необходимо запомнить) и базу данных glaber (под правами root):
+Создаем базу данных Glaber, пользователя glaber (пароль необходимо запомнить) и базу данных glaber (под правами root)
 ```
 su - postgres -s /bin/sh -c 'createuser --no-superuser --no-createdb --no-createrole --encrypted --pwprompt glaber'
 
 su - postgres -s /bin/sh -c 'createdb -O glaber glaber'
 ```
-Инициализиурем базу:
+Инициализиурем базу
 ```
 zcat /usr/share/doc/glaber-server-pgsql-{версия}/create.sql.gz | psql glaber glaber
 ```
@@ -48,12 +42,12 @@ DBName=glaber
 DBUser=glaber
 DBPassword=Пароль
 ```
-Добавить Glaber server в автозапуск и запустить его: 
+Добавим `glaber-server` в автозапуск и запустим его
 ```
 systemctl enable --now glaber-server
 ```
 ### Настройка фронтенда
-ставим необходимые пакеты php:
+Ставим необходимые пакеты php
 ```
 apt-get install nginx nginx-common nginx-core
 ```
@@ -94,20 +88,20 @@ rpm -i glaber-nginx-conf-php{версия}
 ```
 nano /etc/nginx/nginx.conf
 ```
-в блоке `http` прописываем
+В блоке `http` прописываем
 ```
 client_max_body_size 32M;
 ```
-настройка сайта
+#### Настройка сайта
 ```
 nano /etc/nginx/conf.d/glaber.conf
 ```
-в блоке `server` прописываем порт и адрес сервера
+В блоке `server` прописываем порт и адрес сервера
 ```
 listen 80;
 server_name glaber.yourcompany.loc glaber;
 ```
-исправляем расположение сокет файла
+Исправляем расположение сокет файла
 ```
 fastcgi_pass unix:/run/php8.2-fpm/php8.2-fpm.sock;
 ```
@@ -119,11 +113,11 @@ unlink /etc/nginx/sites-enabled/default
 ```
 touch /usr/share/glaber/conf/maintenance.inc.php
 ```
-в этой же папке находится пример файла конфигурации сервера, копируем его
+В этой же папке находится пример файла конфигурации сервера, копируем его
 ```
 cp /usr/share/glaber/conf/zabbix.conf.php.example /user/share/glaber/conf/zabbix.conf.php
 ```
-редактируем файл следующим образом:\
+Редактируем файл следующим образом:\
 Указываем тип базы, имя пользователя и пароль 
 ```
 $DB['TYPE'] = 'POSTGRESQL';
@@ -134,28 +128,28 @@ $DB['PASSWORD'] = 'ваш пароль';
 ```
 systemctl restart php8.2-fpm
 ```
-Базовая настройка завершена теперь проверяем что все работает, заходим на веб интерфейс по `localhost`, должна открываться страничка с логином и паролем\
-стандартный логин: `Admin`, стандартный пароль `zabbix`
+Базовая настройка завершена теперь проверяем что все работает, заходим на веб интерфейс по `localhost`, должна открываться страничка с логином и паролем.\
+Стандартный логин: `Admin`, стандартный пароль `zabbix`
 ## Установка clickhouse
 ```
 su -
 apt-get install clickhouse-client clickhouse-server
 systemctl enable --now clickhouse-server.service
 ```
-открываем конфиг пользователей
+Открываем конфиг пользователей
 ```
 nano /etc/clickhouse-server/users.xml
 ```
-прописываем пароль для пользователя default
+Прописываем пароль для пользователя default
 ```
 <password>пароль</password>
 ```
-переходим в корневую папку и создаем файл базы данных
+Переходим в корневую папку и создаем файл базы данных
 ```
 cd /
 touch history.sql
 ```
-в содержимое history.sql вставить следующее
+В содержимое history.sql вставить следующее
 ```
 CREATE DATABASE glaber;
 CREATE TABLE glaber.history_dbl (   day Date, 
@@ -249,11 +243,11 @@ ORDER BY (itemid, clock)
 TTL day + toIntervalMonth(24)
 SETTINGS index_granularity = 8192;
 ```
-запускаем клиент
+Запускаем клиент
 ```
 clickhouse-client --password --multiquery < history.sql
 ```
-вводим пароль
+Вводим пароль
 ### 9.1 Тюнинг Clickhouse
 Создаём дополнительные файлы настройки с отключением лишних штук.\
 Задаём ограничение времени хранения логов
@@ -336,11 +330,11 @@ nano /etc/clickhouse-server/users.d/enable_on_disk_operations.xml
 ```
 nano /etc/glaber/glaber_server.conf
 ```
-прописываем пароль для БД
+Прописываем пароль для БД
 ```
 HistoryModule=clickhouse;{"url":"http://127.0.0.1:8123", "username":"default", "password":"ваш пароль", "dbname":"glaber", "disable_reads":100, "timeout":10 }
 ```
-создаем директорию кеша метрик и раздаем права на неё
+Создаем директорию кеша метрик и раздаем права на неё
 ```
 mkdir /tmp/vcdump/
 chmod 777 /tmp/vcdump/
@@ -354,7 +348,7 @@ chmod +s /usr/sbin/glbmap
 ## Финал
 Удаляем файл конфигурации
 ```
-rm /etc/glaber/web/glaber.conf.php
+rm /usr/share/glaber/conf/zabbix.conf.php
 ```
 Перезапускаем все установленные сервисы
 ```
@@ -365,4 +359,4 @@ service php8.1-fpm restart
 service glaber-server restart
 service glaber-agent restart
 ```
-заходим в веб интерфейс и завершаем настройку\
+Заходим в веб интерфейс и завершаем настройку.
