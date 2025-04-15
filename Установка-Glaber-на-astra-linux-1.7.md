@@ -77,10 +77,14 @@ dpkg -i s3_snmp_5.9+astra173.deb
 apt install snmp-mibs-downloader
 ```
 ## 3. Установка приложения - сервера
-Скачиваем и устанавливаем последнюю версию
+Подключаем репозиторий
 ```
-wget https://glaber.io/3.5/repo-testing/deb/astra/1.7/pool/main/g/glaber/glaber-server-pgsql_3.5.57-d1ce23ae-astra-1.7-1.7.3_amd64.deb
-dpkg -i glaber-server-pgsql_3.5.57-d1ce23ae-astra-1.7-1.7.3_amd64.deb
+wget --quiet -O - https://glaber.io/repo/key/repo.gpg | apt-key add - echo "deb https://glaber.io/3.5/repo-testing/deb/astra/1.7 1.7.3 main" > /etc/apt/sources.list.d/glaber.list
+```
+Устанавливаем
+```
+apt update
+apt install glaber-server-pgsql
 ```
 ## 4. Настройка и инициализациия базы данных
 Имеющаяся в дистрибутиве AstraLinux 11 версия postgresql будет нормально работать с Glaber.
@@ -153,8 +157,7 @@ date.timezone = Asia/Yekaterinburg
 ![image](https://github.com/user-attachments/assets/8b6e42c4-1b5d-491e-94c0-17cfd4c5debf)
 ### Ставим фронтенд glaber
 ```
-wget https://glaber.io/3.5/repo-testing/deb/astra/1.7/pool/main/g/glaber/glaber-frontend-php_3.5.57-d1ce23ae-astra-1.7-1.7.3_all.deb
-dpkg -i glaber-frontend-php_3.5.57-d1ce23ae-astra-1.7-1.7.3_all.deb
+apt install glaber-frontend-php
 ```
 ## 8. Установка nginx
 ```
@@ -173,8 +176,7 @@ systemctl enable nginx
 ```
 Скачиваем и устанавливаем конфигурацию glaber для nginx
 ```
-wget https://glaber.io/3.5/repo-testing/deb/astra/1.7/pool/main/g/glaber/glaber-nginx-conf_3.5.57-d1ce23ae-astra-1.7-1.7.3_all.deb
-dpkg -i glaber-nginx-conf_3.5.57-d1ce23ae-astra-1.7-1.7.3_all.deb
+apt install glaber-nginx-conf
 ```
 ### Настраиваем фронтенд
 ```
@@ -557,8 +559,7 @@ nano /etc/clickhouse-server/users.xml
 ## 10. Установка агента
 Скачиваем и устанавливаем пакет
 ```
-wget https://glaber.io/3.5/repo-testing/deb/astra/1.7/pool/main/g/glaber/glaber-agent_3.5.57-d1ce23ae-astra-1.7-1.7.3_amd64.deb
-dpkg -i glaber-agent_3.5.57-d1ce23ae-astra-1.7-1.7.3_amd64.deb
+apt install glaber-agent
 ```
 ## 11. Завершение настройки
 Удаляем файл конфигурации
